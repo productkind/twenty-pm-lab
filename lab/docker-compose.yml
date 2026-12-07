@@ -55,6 +55,9 @@ services:
       ENCRYPTION_KEY: ${ENCRYPTION_KEY}
       STORAGE_TYPE: local
       DISABLE_DB_MIGRATIONS: "true"
+      # The server puts the scheduled jobs on the timetable when it
+      # starts, so the worker doesn't do it a second time. The worker
+      # still runs every scheduled job when it's due.
       DISABLE_CRON_JOBS_REGISTRATION: "true"
     depends_on:
       db:
@@ -66,11 +69,13 @@ services:
   # The database: where every company, person and deal is stored. Its
   # port is open so the PostgreSQL panel in the editor can connect to it.
   # It lets connections in without a password, so the panel doesn't ask
-  # for one: only you can reach your codespace, and the data is made up.
+  # for one. That's safe because the port is open only to your own
+  # computer (127.0.0.1), not to other devices on your network, and the
+  # data is made up.
   db:
     image: postgres:16
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - db-data:/var/lib/postgresql/data
     environment:
